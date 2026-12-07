@@ -1,0 +1,24 @@
+.clinic-page {
+    min-height: 100vh;
+    background-color: #f4f7f6;
+    color: #172c29;
+}
+
+.clinic-header {
+    background-color: #183f39;
+}
+
+.clinic-brand {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.clinic-brand:hover {
+    text-decoration: underline;
+}
+
+.clinic-service {
+    border-color: #cddcd6;
+    border-radius: 0.75rem;
+}

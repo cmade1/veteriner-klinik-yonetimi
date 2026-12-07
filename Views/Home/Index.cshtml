@@ -1,0 +1,33 @@
+@using System.Globalization
+@model ClinicOverview
+@{
+    ViewData["Title"] = "Hizmetler";
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<section aria-labelledby="clinic-name">
+    <h1 id="clinic-name" class="display-5 fw-semibold mb-4">@Model.Name</h1>
+
+    <h2 class="h4 mb-3">Klinik hizmetleri</h2>
+    @if (Model.Services.Count == 0)
+    {
+        <p>Şu anda listelenecek hizmet bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var service in Model.Services)
+            {
+                <div class="col">
+                    <article class="card clinic-service h-100">
+                        <div class="card-body p-4">
+                            <h3 class="h5 mb-3">@service.Name</h3>
+                            <p class="text-body-secondary mb-2">@service.DurationMinutes dakika</p>
+                            <p class="fw-semibold mb-0">@((service.PriceKurus / 100m).ToString("C", culture))</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
