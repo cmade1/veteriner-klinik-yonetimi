@@ -22,3 +22,45 @@
     border-color: #cddcd6;
     border-radius: 0.75rem;
 }
+
+.clinic-brand,
+.clinic-nav-link,
+.clinic-nav-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.clinic-nav-link {
+    padding-inline: 0.5rem;
+    color: #fff;
+    text-underline-offset: 0.2em;
+}
+
+.account-panel {
+    max-width: 29rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 5vw, 2rem);
+    border: 1px solid #cddcd6;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.account-panel .form-control,
+.clinic-action {
+    min-height: 44px;
+}
+
+.clinic-action {
+    --bs-btn-bg: #183f39;
+    --bs-btn-border-color: #183f39;
+    --bs-btn-hover-bg: #24574f;
+    --bs-btn-hover-border-color: #24574f;
+    --bs-btn-focus-shadow-rgb: 24, 63, 57;
+    --bs-btn-active-bg: #183f39;
+    --bs-btn-active-border-color: #183f39;
+}
+
+.account-panel .validation-summary-valid {
+    display: none;
+}
