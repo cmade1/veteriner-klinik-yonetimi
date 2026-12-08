@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikYonetimi.Data;
+using VeterinerKlinikYonetimi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +20,39 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddDbContext<ClinicDbContext>(options => options.UseSqlite(connectionString));
-builder.Services.AddControllersWithViews();
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.User.AllowedUserNameCharacters = string.Empty;
+    options.Password.RequiredLength = RegisterInput.MinimumPasswordLength;
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+}).AddEntityFrameworkStores<ClinicDbContext>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.AccessDeniedPath = "/Hesap/ErisimYok";
+
+    if (!builder.Environment.IsDevelopment())
+    {
+        var validateSecurityStamp = options.Events.OnValidatePrincipal;
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            await validateSecurityStamp(context);
+            if (context.Principal?.HasClaim(IdentitySeed.DemoAdminClaim, "true") == true)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            }
+        };
+    }
+});
+
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 
@@ -24,6 +60,8 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
     await db.Database.MigrateAsync();
+    var demoAdmin = app.Environment.IsDevelopment() ? app.Configuration.GetSection("ClinicAdmin") : null;
+    await IdentitySeed.InitializeAsync(scope.ServiceProvider, demoAdmin);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -34,6 +72,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")

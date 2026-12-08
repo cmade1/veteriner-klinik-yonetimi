@@ -9,8 +9,27 @@
 </head>
 <body class="clinic-page">
     <header class="clinic-header">
-        <nav class="container py-3" aria-label="Ana menü">
+        <nav class="container py-2 d-flex align-items-center justify-content-between flex-wrap gap-2"
+             aria-label="Ana menü">
             <a class="clinic-brand" asp-controller="Home" asp-action="Index">Veteriner Kliniği</a>
+
+            <div class="d-flex align-items-center gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole(ClinicRoles.Admin))
+                    {
+                        <a class="clinic-nav-link" asp-controller="Yonetim" asp-action="Index">Yönetim</a>
+                    }
+                    <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                        <button class="btn btn-outline-light clinic-nav-button">Çıkış yap</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="clinic-nav-link" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+                    <a class="btn btn-light clinic-nav-button" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                }
+            </div>
         </nav>
     </header>
 

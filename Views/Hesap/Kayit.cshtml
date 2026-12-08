@@ -1,0 +1,38 @@
+@model RegisterInput
+@{
+    ViewData["Title"] = "Üye ol";
+}
+
+<section class="account-panel" aria-labelledby="account-title">
+    <h1 id="account-title" class="h2 mb-4">Üye ol</h1>
+
+    <form asp-action="Kayit" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="username" required maxlength="256" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" required
+                   minlength="@RegisterInput.MinimumPasswordLength" maxlength="@RegisterInput.MaximumPasswordLength"
+                   aria-describedby="password-hint" />
+            <div id="password-hint" class="form-text">En az @RegisterInput.MinimumPasswordLength karakter.</div>
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" required
+                   maxlength="@RegisterInput.MaximumPasswordLength" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <button class="btn btn-primary clinic-action w-100">Üye ol</button>
+    </form>
+
+    <p class="mt-4 mb-0">Zaten hesabınız var mı? <a asp-action="Giris">Giriş yap</a></p>
+</section>

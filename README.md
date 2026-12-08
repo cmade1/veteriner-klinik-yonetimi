@@ -16,3 +16,16 @@ Uygulama ASP.NET Core MVC ve .NET 10 ile geliştirilecektir. Veriler EF Core üz
 ## Yerelde çalıştırma
 
 .NET 10 SDK ile proje klasöründe `dotnet run` komutunu çalıştırın ve [klinik ana sayfasını](http://localhost:5080) açın. İlk açılışta EF Core, migration dosyalarını uygulayarak SQLite veritabanını `App_Data/clinic.db` konumunda oluşturur. Ana sayfadaki örnek hizmetler bu veritabanından gelir.
+
+### Yerel sunum hesabı
+
+Herkese açık kayıt formu Üye hesabı açar. Geliştirme ortamında, ilk açılıştan önce yönergede verilen admin e-postasını ve demo parolasını PowerShell 7 ile yerel User Secrets ayarına ekleyebilirsiniz.
+
+```powershell
+dotnet user-secrets set "ClinicAdmin:Email" "ogrenci-numarasi@sakarya.edu.tr"
+@{ ClinicAdmin = @{ Password = (Read-Host "Yönergedeki demo parolası" -MaskInput) } } |
+    ConvertTo-Json -Compress | dotnet user-secrets set
+dotnet run
+```
+
+İlk açılış Admin, Veteriner ve Üye rollerini hazırlar. Demo hesabıyla giriş yaptığınızda menüde **Yönetim** görünür. Sonraki açılışlarda mevcut hesap ve parola korunur.
