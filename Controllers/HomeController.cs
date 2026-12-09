@@ -9,11 +9,15 @@ public sealed class HomeController(ClinicDbContext db) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var clinic = await db.Clinics
+        var clinic = await db.Clinics.AsSplitQuery()
             .Select(clinic => new ClinicOverview(
                 clinic.Name,
                 clinic.Services.OrderBy(service => service.Name)
                     .Select(service => new ServiceSummary(service.Name, service.DurationMinutes, service.PriceKurus))
+                    .ToList(),
+                clinic.WorkHours.Where(hour => hour.VeterinarianId == null)
+                    .OrderBy(hour => ((int)hour.Day + 6) % 7)
+                    .Select(hour => new HoursSummary(hour.Day, hour.OpensAt, hour.ClosesAt))
                     .ToList()))
             .SingleOrDefaultAsync(cancellationToken);
 

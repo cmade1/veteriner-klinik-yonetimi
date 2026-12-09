@@ -47,6 +47,7 @@
 }
 
 .account-panel .form-control,
+.account-panel .form-select,
 .clinic-action {
     min-height: 44px;
 }

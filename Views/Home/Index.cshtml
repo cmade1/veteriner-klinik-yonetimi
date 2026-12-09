@@ -31,3 +31,22 @@
         </div>
     }
 </section>
+
+<section class="mt-5" aria-labelledby="clinic-hours">
+    <h2 id="clinic-hours" class="h4 mb-3">Çalışma saatleri</h2>
+    @if (Model.Hours.Count == 0)
+    {
+        <p>Çalışma saatleri henüz tanımlanmadı.</p>
+    }
+    else
+    {
+        <dl class="row mb-2">
+            @foreach (var hour in Model.Hours)
+            {
+                <dt class="col-5 col-sm-3">@culture.DateTimeFormat.GetDayName(hour.Day)</dt>
+                <dd class="col-7 col-sm-9">@hour.OpensAt.ToString("HH:mm")–@hour.ClosesAt.ToString("HH:mm")</dd>
+            }
+        </dl>
+        <p class="text-body-secondary">Diğer günlerde klinik kapalıdır.</p>
+    }
+</section>

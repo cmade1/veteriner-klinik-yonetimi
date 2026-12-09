@@ -209,6 +209,21 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("VeterinarianServices", b =>
+                {
+                    b.Property<int>("ServicesId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinariansId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ServicesId", "VeterinariansId");
+
+                    b.HasIndex("VeterinariansId");
+
+                    b.ToTable("VeterinarianServices");
+                });
+
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Clinic", b =>
                 {
                     b.Property<int>("Id")
@@ -285,6 +300,68 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Veterinarian", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Specialty")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Veterinarians");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.WorkHour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("ClosesAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("OpensAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("VeterinarianId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId", "Day")
+                        .IsUnique()
+                        .HasFilter("VeterinarianId IS NULL");
+
+                    b.HasIndex("VeterinarianId", "Day")
+                        .IsUnique()
+                        .HasFilter("VeterinarianId IS NOT NULL");
+
+                    b.ToTable("WorkHours");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -336,6 +413,21 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("VeterinarianServices", b =>
+                {
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Veterinarian", null)
+                        .WithMany()
+                        .HasForeignKey("VeterinariansId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Service", b =>
                 {
                     b.HasOne("VeterinerKlinikYonetimi.Models.Clinic", "Clinic")
@@ -347,9 +439,40 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                     b.Navigation("Clinic");
                 });
 
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Veterinarian", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithOne()
+                        .HasForeignKey("VeterinerKlinikYonetimi.Models.Veterinarian", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.WorkHour", b =>
+                {
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Clinic", "Clinic")
+                        .WithMany("WorkHours")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Veterinarian", "Veterinarian")
+                        .WithMany()
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Clinic");
+
+                    b.Navigation("Veterinarian");
+                });
+
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Clinic", b =>
                 {
                     b.Navigation("Services");
+
+                    b.Navigation("WorkHours");
                 });
 #pragma warning restore 612, 618
         }

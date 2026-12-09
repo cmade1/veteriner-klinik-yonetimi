@@ -9,6 +9,8 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
 {
     public DbSet<Clinic> Clinics => Set<Clinic>();
     public DbSet<Service> Services => Set<Service>();
+    public DbSet<Veterinarian> Veterinarians => Set<Veterinarian>();
+    public DbSet<WorkHour> WorkHours => Set<WorkHour>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +26,22 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
             .WithMany(clinic => clinic.Services)
             .HasForeignKey(service => service.ClinicId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        var veterinarians = modelBuilder.Entity<Veterinarian>();
+        veterinarians.Property(vet => vet.Name).HasMaxLength(120);
+        veterinarians.Property(vet => vet.Specialty).HasMaxLength(200);
+        veterinarians.HasOne(vet => vet.User).WithOne()
+            .HasForeignKey<Veterinarian>(vet => vet.UserId).OnDelete(DeleteBehavior.Restrict);
+        veterinarians.HasMany(vet => vet.Services).WithMany(service => service.Veterinarians)
+            .UsingEntity("VeterinarianServices");
+
+        var hours = modelBuilder.Entity<WorkHour>();
+        hours.HasOne(row => row.Clinic).WithMany(clinic => clinic.WorkHours)
+            .HasForeignKey(row => row.ClinicId).OnDelete(DeleteBehavior.Restrict);
+        hours.HasOne(row => row.Veterinarian).WithMany()
+            .HasForeignKey(row => row.VeterinarianId).OnDelete(DeleteBehavior.Cascade);
+        hours.HasIndex(row => new { row.ClinicId, row.Day }).IsUnique().HasFilter("VeterinarianId IS NULL");
+        hours.HasIndex(row => new { row.VeterinarianId, row.Day }).IsUnique().HasFilter("VeterinarianId IS NOT NULL");
 
         services.HasData(
             new Service { Id = 1, ClinicId = 1, Name = "Genel muayene", DurationMinutes = 30, PriceKurus = 60000 },

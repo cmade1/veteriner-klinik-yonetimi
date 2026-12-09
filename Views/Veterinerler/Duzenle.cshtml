@@ -1,0 +1,61 @@
+@model VeterinarianInput
+@{
+    ViewData["Title"] = Model.Id is null ? "Veteriner ekle" : "Veterineri düzenle";
+}
+
+<section class="account-panel" aria-labelledby="vet-form-title">
+    <a asp-action="Index">Veterinerler</a>
+    <h1 id="vet-form-title" class="h2 my-3">@ViewData["Title"]</h1>
+
+    <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required maxlength="120" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Specialty" class="form-label"></label>
+            <input asp-for="Specialty" class="form-control" required maxlength="200" />
+            <span asp-validation-for="Specialty" class="text-danger"></span>
+        </div>
+        @if (Model.Id is null)
+        {
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="username" required maxlength="256" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" required
+                       minlength="@RegisterInput.MinimumPasswordLength" maxlength="@RegisterInput.MaximumPasswordLength"
+                       aria-describedby="vet-password-hint" />
+                <div id="vet-password-hint" class="form-text">En az @RegisterInput.MinimumPasswordLength karakter.</div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+        }
+        else
+        {
+            <p class="mb-3"><strong>Giriş e-postası</strong><br />@Model.Email</p>
+        }
+        <fieldset class="mb-4">
+            <legend class="form-label fs-6">Verebildiği hizmetler</legend>
+            @if (Model.ServiceOptions.Count == 0)
+            {
+                <p>Önce bir <a asp-controller="Hizmetler" asp-action="Duzenle">hizmet ekleyin</a>.</p>
+            }
+            @foreach (var service in Model.ServiceOptions)
+            {
+                var controlId = $"service-{service.Id}";
+                <div class="form-check">
+                    <input class="form-check-input" id="@controlId" type="checkbox" name="ServiceIds"
+                           value="@service.Id" checked="@Model.ServiceIds.Contains(service.Id)" />
+                    <label class="form-check-label" for="@controlId">@service.Name</label>
+                </div>
+            }
+            <span asp-validation-for="ServiceIds" class="text-danger"></span>
+        </fieldset>
+        <button class="btn btn-primary clinic-action w-100">Kaydet</button>
+    </form>
+</section>

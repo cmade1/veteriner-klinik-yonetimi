@@ -1,0 +1,31 @@
+@model ServiceInput
+@{
+    ViewData["Title"] = Model.Id is null ? "Hizmet ekle" : "Hizmeti düzenle";
+}
+
+<section class="account-panel" aria-labelledby="service-form-title">
+    <a asp-action="Index">Hizmetler</a>
+    <h1 id="service-form-title" class="h2 my-3">@ViewData["Title"]</h1>
+
+    <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required maxlength="100" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DurationMinutes" class="form-label"></label>
+            <input asp-for="DurationMinutes" class="form-control" type="number" min="1" max="720" required />
+            <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" type="text" inputmode="decimal" required maxlength="10"
+                   pattern="@ServiceInput.PricePattern" aria-describedby="price-hint" />
+            <div id="price-hint" class="form-text">Örnek tutar 120,50</div>
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary clinic-action w-100">Kaydet</button>
+    </form>
+</section>

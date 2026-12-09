@@ -1,0 +1,51 @@
+@using System.Globalization
+@model WorkHoursPage
+@{
+    ViewData["Title"] = Model.Title;
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+    var backController = Model.VeterinarianId is null ? "Yonetim" : "Veterinerler";
+    var backLabel = Model.VeterinarianId is null ? "Klinik yönetimi" : "Veterinerler";
+}
+
+<a asp-controller="@backController" asp-action="Index">@backLabel</a>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 my-3">
+    <h1 class="display-6 mb-0">@Model.Title</h1>
+    <a class="btn btn-primary clinic-action d-inline-flex align-items-center" asp-action="Duzenle"
+       asp-route-hekimId="@Model.VeterinarianId">Saat ekle</a>
+</div>
+
+@if (Model.Hours.Count == 0)
+{
+    <p>Çalışma saati tanımlanmadı.</p>
+}
+else
+{
+    <p class="text-body-secondary">Listede olmayan günlerde randevu saati açılmaz.</p>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th scope="col">Gün</th><th scope="col">Başlangıç</th><th scope="col">Bitiş</th><th scope="col">İşlemler</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var hour in Model.Hours)
+                {
+                    var day = culture.DateTimeFormat.GetDayName(hour.Day);
+                    <tr>
+                        <th scope="row">@day</th>
+                        <td>@hour.OpensAt.ToString("HH:mm")</td>
+                        <td>@hour.ClosesAt.ToString("HH:mm")</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-outline-secondary" asp-action="Duzenle" asp-route-id="@hour.Id"
+                                   asp-route-hekimId="@Model.VeterinarianId">Düzenle</a>
+                                <form asp-action="Sil" asp-route-id="@hour.Id" asp-route-hekimId="@Model.VeterinarianId" method="post">
+                                    <button class="btn btn-outline-danger" aria-label="@(day + " saatini sil")">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
