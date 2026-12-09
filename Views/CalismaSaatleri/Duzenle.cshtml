@@ -1,0 +1,37 @@
+@using System.Globalization
+@model WorkHoursInput
+@{
+    ViewData["Title"] = Model.Id is null ? "Saat ekle" : "Saati düzenle";
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+    var days = Enum.GetValues<DayOfWeek>().OrderBy(day => ((int)day + 6) % 7);
+}
+
+<section class="account-panel" aria-labelledby="hours-form-title">
+    <a asp-action="Index" asp-route-hekimId="@Model.VeterinarianId">@Model.ScheduleName</a>
+    <h1 id="hours-form-title" class="h2 my-3">@ViewData["Title"]</h1>
+
+    <form asp-action="Duzenle" asp-route-id="@Model.Id" asp-route-hekimId="@Model.VeterinarianId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Day" class="form-label"></label>
+            <select asp-for="Day" class="form-select" required>
+                @foreach (var day in days)
+                {
+                    <option value="@day">@culture.DateTimeFormat.GetDayName(day)</option>
+                }
+            </select>
+            <span asp-validation-for="Day" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="OpensAt" class="form-label"></label>
+            <input asp-for="OpensAt" asp-format="{0:HH:mm}" type="time" class="form-control" required />
+            <span asp-validation-for="OpensAt" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="ClosesAt" class="form-label"></label>
+            <input asp-for="ClosesAt" asp-format="{0:HH:mm}" type="time" class="form-control" required />
+            <span asp-validation-for="ClosesAt" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary clinic-action w-100">Kaydet</button>
+    </form>
+</section>

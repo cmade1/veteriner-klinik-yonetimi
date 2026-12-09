@@ -36,19 +36,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimYok";
 
-    if (!builder.Environment.IsDevelopment())
+    var isDevelopment = builder.Environment.IsDevelopment();
+    var validateSecurityStamp = options.Events.OnValidatePrincipal;
+    options.Events.OnValidatePrincipal = async context =>
     {
-        var validateSecurityStamp = options.Events.OnValidatePrincipal;
-        options.Events.OnValidatePrincipal = async context =>
+        await validateSecurityStamp(context);
+        if (context.Principal is not { } principal)
         {
-            await validateSecurityStamp(context);
-            if (context.Principal?.HasClaim(IdentitySeed.DemoAdminClaim, "true") == true)
-            {
-                context.RejectPrincipal();
-                await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
-            }
-        };
-    }
+            return;
+        }
+
+        var demoAdminOutsideDevelopment = !isDevelopment && principal.HasClaim(IdentitySeed.DemoAdminClaim, "true");
+        // Recheck veterinarian accounts immediately because an administrator can remove them.
+        var invalidVeterinarian = principal.IsInRole(ClinicRoles.Veterinarian) &&
+            await context.HttpContext.RequestServices.GetRequiredService<SignInManager<IdentityUser>>()
+                .ValidateSecurityStampAsync(principal) is null;
+
+        if (demoAdminOutsideDevelopment || invalidVeterinarian)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+    };
 });
 
 builder.Services.AddControllersWithViews(options =>

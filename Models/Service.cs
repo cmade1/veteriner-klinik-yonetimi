@@ -8,4 +8,5 @@ public sealed class Service
     public int PriceKurus { get; set; }
     public int ClinicId { get; set; }
     public Clinic Clinic { get; set; } = null!;
+    public ICollection<Veterinarian> Veterinarians { get; set; } = new List<Veterinarian>();
 }
