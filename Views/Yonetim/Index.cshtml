@@ -3,7 +3,7 @@
 }
 
 <h1 class="display-6">Klinik yönetimi</h1>
-<div class="row row-cols-1 row-cols-md-3 g-3 mt-2">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mt-2">
     <div class="col">
         <a class="card clinic-service h-100 p-4 text-body text-decoration-none" asp-controller="CalismaSaatleri" asp-action="Index">
             <h2 class="h5 mb-2">Klinik çalışma saatleri</h2>
@@ -20,6 +20,12 @@
         <a class="card clinic-service h-100 p-4 text-body text-decoration-none" asp-controller="Veterinerler" asp-action="Index">
             <h2 class="h5 mb-2">Veterinerler</h2>
             <p class="mb-0 text-body-secondary">Hekim hesapları, uzmanlıkları, hizmetleri ve müsaitlikleri.</p>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card clinic-service h-100 p-4 text-body text-decoration-none" asp-controller="Hayvanlar" asp-action="Index">
+            <h2 class="h5 mb-2">Evcil hayvanlar</h2>
+            <p class="mb-0 text-body-secondary">Hayvan profilleri ve aşı kayıtları.</p>
         </a>
     </div>
 </div>

@@ -20,6 +20,10 @@
                     {
                         <a class="clinic-nav-link" asp-controller="Yonetim" asp-action="Index">Yönetim</a>
                     }
+                    @if (User.IsInRole(ClinicRoles.Admin) || User.IsInRole(ClinicRoles.Member))
+                    {
+                        <a class="clinic-nav-link" asp-controller="Hayvanlar" asp-action="Index">Evcil hayvanlar</a>
+                    }
                     <form asp-controller="Hesap" asp-action="Cikis" method="post">
                         <button class="btn btn-outline-light clinic-nav-button">Çıkış yap</button>
                     </form>

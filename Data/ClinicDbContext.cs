@@ -11,6 +11,8 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Veterinarian> Veterinarians => Set<Veterinarian>();
     public DbSet<WorkHour> WorkHours => Set<WorkHour>();
+    public DbSet<Pet> Pets => Set<Pet>();
+    public DbSet<Vaccination> Vaccinations => Set<Vaccination>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,6 +44,21 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
             .HasForeignKey(row => row.VeterinarianId).OnDelete(DeleteBehavior.Cascade);
         hours.HasIndex(row => new { row.ClinicId, row.Day }).IsUnique().HasFilter("VeterinarianId IS NULL");
         hours.HasIndex(row => new { row.VeterinarianId, row.Day }).IsUnique().HasFilter("VeterinarianId IS NOT NULL");
+
+        var pets = modelBuilder.Entity<Pet>();
+        pets.Property(pet => pet.Name).HasMaxLength(80);
+        pets.Property(pet => pet.Species).HasMaxLength(60);
+        pets.Property(pet => pet.Breed).HasMaxLength(80);
+        pets.HasOne(pet => pet.Owner).WithMany().HasForeignKey(pet => pet.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+        pets.ToTable(table => table.HasCheckConstraint("CK_Pets_PositiveWeight", "WeightGrams > 0"));
+
+        var vaccinations = modelBuilder.Entity<Vaccination>();
+        vaccinations.Property(vaccine => vaccine.Name).HasMaxLength(100);
+        vaccinations.HasOne(vaccine => vaccine.Pet).WithMany(pet => pet.Vaccinations)
+            .HasForeignKey(vaccine => vaccine.PetId).OnDelete(DeleteBehavior.Cascade);
+        vaccinations.ToTable(table => table.HasCheckConstraint("CK_Vaccinations_NextDoseAfterApplication",
+            "NextDoseOn > AppliedOn"));
 
         services.HasData(
             new Service { Id = 1, ClinicId = 1, Name = "Genel muayene", DurationMinutes = 30, PriceKurus = 60000 },
