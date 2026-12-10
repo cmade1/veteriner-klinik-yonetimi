@@ -1,0 +1,104 @@
+@using System.Security.Claims
+@model PetDetails
+@{
+    ViewData["Title"] = Model.Pet.Name;
+    var isAdmin = User.IsInRole(ClinicRoles.Admin);
+    var canEdit = User.IsInRole(ClinicRoles.Member) &&
+        User.FindFirstValue(ClaimTypes.NameIdentifier) == Model.Pet.OwnerId;
+}
+
+<a asp-action="Index">Evcil hayvanlar</a>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 mb-4">
+    <h1 class="display-6 mb-0 text-break">@Model.Pet.Name</h1>
+    @if (canEdit)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" asp-action="Duzenle" asp-route-id="@Model.Pet.Id">Hayvanı düzenle</a>
+            <form asp-action="Sil" asp-route-id="@Model.Pet.Id" method="post"
+                  onsubmit="return confirm('Bu hayvan ve aşı kayıtları silinsin mi?')">
+                <button class="btn btn-outline-danger">Hayvanı sil</button>
+            </form>
+        </div>
+    }
+</div>
+
+<div class="card clinic-service mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-5 col-sm-3">Tür</dt><dd class="col-7 col-sm-9 text-break">@Model.Pet.Species</dd>
+            <dt class="col-5 col-sm-3">Irk</dt><dd class="col-7 col-sm-9 text-break">@Model.Pet.Breed</dd>
+            <dt class="col-5 col-sm-3">Doğum tarihi</dt><dd class="col-7 col-sm-9">@Model.Pet.BirthDate.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-5 col-sm-3">Kilo</dt><dd class="col-7 col-sm-9 mb-0">@PetInput.FormatWeight(Model.Pet.WeightGrams) kg</dd>
+        </dl>
+    </div>
+</div>
+
+<section class="mb-4" aria-labelledby="upcoming-title">
+    <h2 id="upcoming-title" class="h4 mb-3">Yaklaşan dozlar</h2>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <p>Yaklaşan doz kaydı yok.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var vaccine in Model.Upcoming)
+            {
+                <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                    <span class="text-break">@vaccine.Name</span><time datetime="@vaccine.NextDoseOn.ToString("yyyy-MM-dd")">@vaccine.NextDoseOn.ToString("dd.MM.yyyy")</time>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section aria-labelledby="history-title">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <h2 id="history-title" class="h4 mb-0">Aşı geçmişi</h2>
+        @if (isAdmin)
+        {
+            <a class="btn btn-primary clinic-action d-inline-flex align-items-center"
+               asp-controller="Asilar" asp-action="Duzenle" asp-route-hayvanId="@Model.Pet.Id">Aşı ekle</a>
+        }
+    </div>
+    @if (Model.History.Count == 0)
+    {
+        <p>Aşı kaydı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Aşı</th><th scope="col">Uygulama</th><th scope="col">Sonraki doz</th>
+                        @if (isAdmin) { <th scope="col">İşlemler</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vaccine in Model.History)
+                    {
+                        <tr>
+                            <th scope="row">@vaccine.Name</th>
+                            <td>@vaccine.AppliedOn.ToString("dd.MM.yyyy")</td>
+                            <td>@vaccine.NextDoseOn.ToString("dd.MM.yyyy")</td>
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-outline-secondary" asp-controller="Asilar" asp-action="Duzenle"
+                                           asp-route-id="@vaccine.Id" asp-route-hayvanId="@Model.Pet.Id">Düzenle</a>
+                                        <form asp-controller="Asilar" asp-action="Sil" asp-route-id="@vaccine.Id"
+                                              asp-route-hayvanId="@Model.Pet.Id" method="post">
+                                            <button class="btn btn-outline-danger" aria-label="@(vaccine.Name + " aşı kaydını sil")">Sil</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

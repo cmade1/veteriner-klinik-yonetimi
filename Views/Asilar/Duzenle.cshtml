@@ -1,0 +1,33 @@
+@using System.Globalization
+@using VeterinerKlinikYonetimi.Services
+@model VaccinationInput
+@{
+    ViewData["Title"] = Model.Id is null ? "Aşı kaydı ekle" : "Aşı kaydını düzenle";
+    var today = ClinicClock.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var birthDate = Model.PetBirthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+<section class="account-panel" aria-labelledby="vaccination-form-title">
+    <a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.PetId">@Model.PetName</a>
+    <h1 id="vaccination-form-title" class="h2 my-3">@ViewData["Title"]</h1>
+
+    <form asp-action="Duzenle" asp-route-id="@Model.Id" asp-route-hayvanId="@Model.PetId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required maxlength="100" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="AppliedOn" class="form-label"></label>
+            <input asp-for="AppliedOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" min="@birthDate" max="@today" required />
+            <span asp-validation-for="AppliedOn" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="NextDoseOn" class="form-label"></label>
+            <input asp-for="NextDoseOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" required />
+            <span asp-validation-for="NextDoseOn" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary clinic-action w-100">Kaydet</button>
+    </form>
+</section>

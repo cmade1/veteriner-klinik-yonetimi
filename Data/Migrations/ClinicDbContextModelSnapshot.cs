@@ -247,6 +247,47 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Pet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("BirthDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Breed")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Species")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WeightGrams")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Pets", t =>
+                        {
+                            t.HasCheckConstraint("CK_Pets_PositiveWeight", "WeightGrams > 0");
+                        });
+                });
+
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -297,6 +338,36 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                             DurationMinutes = 25,
                             Name = "Diş kontrolü",
                             PriceKurus = 45000
+                        });
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Vaccination", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("AppliedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("NextDoseOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId");
+
+                    b.ToTable("Vaccinations", t =>
+                        {
+                            t.HasCheckConstraint("CK_Vaccinations_NextDoseAfterApplication", "NextDoseOn > AppliedOn");
                         });
                 });
 
@@ -428,6 +499,17 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Pet", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Service", b =>
                 {
                     b.HasOne("VeterinerKlinikYonetimi.Models.Clinic", "Clinic")
@@ -437,6 +519,17 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Clinic");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Vaccination", b =>
+                {
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Pet", "Pet")
+                        .WithMany("Vaccinations")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
                 });
 
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Veterinarian", b =>
@@ -473,6 +566,11 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                     b.Navigation("Services");
 
                     b.Navigation("WorkHours");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Pet", b =>
+                {
+                    b.Navigation("Vaccinations");
                 });
 #pragma warning restore 612, 618
         }
