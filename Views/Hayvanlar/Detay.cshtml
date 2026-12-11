@@ -22,6 +22,11 @@
     }
 </div>
 
+@if (TempData["PetError"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
 <div class="card clinic-service mb-4">
     <div class="card-body">
         <dl class="row mb-0">

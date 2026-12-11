@@ -69,14 +69,22 @@ public sealed class HizmetlerController(ClinicDbContext db) : Controller
     [HttpPost]
     public async Task<IActionResult> Sil(int id)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var service = await db.Services.FindAsync(id);
         if (service is null)
         {
             return NotFound();
         }
 
+        if (await db.Appointments.AnyAsync(row => row.ServiceId == id))
+        {
+            TempData["ManagementError"] = "Randevuyla bağlantılı hizmet silinemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
         db.Services.Remove(service);
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return RedirectToAction(nameof(Index));
     }
 }

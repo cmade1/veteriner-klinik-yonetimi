@@ -1,0 +1,38 @@
+@using System.Globalization
+@using VeterinerKlinikYonetimi.Services
+@model IReadOnlyList<AppointmentDetails>
+@{
+    ViewData["Title"] = "Randevularım";
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="display-6 mb-0">Randevularım</h1>
+    <a class="btn btn-primary clinic-action d-inline-flex align-items-center" asp-action="Yeni">Randevu al</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>Henüz randevunuz yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th scope="col">Hayvan</th><th scope="col">Hizmet</th><th scope="col">Tarih ve saat</th><th scope="col">Durum</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var appointment in Model)
+                {
+                    <tr>
+                        <th scope="row"><a asp-action="Detay" asp-route-id="@appointment.Id">@appointment.PetName</a></th>
+                        <td>@appointment.ServiceName</td>
+                        <td>@ClinicClock.ToLocal(appointment.StartsAtUtc).ToString("dd.MM.yyyy HH:mm", culture)</td>
+                        <td>@appointment.StatusLabel</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

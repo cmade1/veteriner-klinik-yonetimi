@@ -15,7 +15,7 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -222,6 +222,54 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                     b.HasIndex("VeterinariansId");
 
                     b.ToTable("VeterinarianServices");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Appointment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PriceKurus")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("PetId", "StartsAtUtc");
+
+                    b.HasIndex("VeterinarianId", "StartsAtUtc");
+
+                    b.ToTable("Appointments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Appointments_Duration", "DurationMinutes > 0");
+
+                            t.HasCheckConstraint("CK_Appointments_EndAfterStart", "EndsAtUtc > StartsAtUtc");
+
+                            t.HasCheckConstraint("CK_Appointments_Price", "PriceKurus >= 0");
+                        });
                 });
 
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Clinic", b =>
@@ -497,6 +545,33 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                         .HasForeignKey("VeterinariansId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Appointment", b =>
+                {
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Pet", "Pet")
+                        .WithMany()
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikYonetimi.Models.Veterinarian", "Veterinarian")
+                        .WithMany()
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("Service");
+
+                    b.Navigation("Veterinarian");
                 });
 
             modelBuilder.Entity("VeterinerKlinikYonetimi.Models.Pet", b =>

@@ -13,7 +13,7 @@
              aria-label="Ana menü">
             <a class="clinic-brand" asp-controller="Home" asp-action="Index">Veteriner Kliniği</a>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-2">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     @if (User.IsInRole(ClinicRoles.Admin))
@@ -23,6 +23,10 @@
                     @if (User.IsInRole(ClinicRoles.Admin) || User.IsInRole(ClinicRoles.Member))
                     {
                         <a class="clinic-nav-link" asp-controller="Hayvanlar" asp-action="Index">Evcil hayvanlar</a>
+                    }
+                    @if (User.IsInRole(ClinicRoles.Member))
+                    {
+                        <a class="clinic-nav-link" asp-controller="Randevular" asp-action="Index">Randevular</a>
                     }
                     <form asp-controller="Hesap" asp-action="Cikis" method="post">
                         <button class="btn btn-outline-light clinic-nav-button">Çıkış yap</button>
