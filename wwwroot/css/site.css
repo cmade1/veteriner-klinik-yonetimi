@@ -62,6 +62,6 @@
     --bs-btn-active-border-color: #183f39;
 }
 
-.account-panel .validation-summary-valid {
+.validation-summary-valid {
     display: none;
 }

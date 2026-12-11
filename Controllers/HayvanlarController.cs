@@ -102,7 +102,21 @@ public sealed class HayvanlarController(ClinicDbContext db, PetRecords records) 
     [HttpPost, Authorize(Roles = ClinicRoles.Member)]
     public async Task<IActionResult> Sil(int id)
     {
-        var deleted = await records.OwnedBy(User).Where(pet => pet.Id == id).ExecuteDeleteAsync();
-        return deleted == 0 ? NotFound() : RedirectToAction(nameof(Index));
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var pet = records.OwnedBy(User).Where(row => row.Id == id);
+        if (!await pet.AnyAsync())
+        {
+            return NotFound();
+        }
+
+        if (await db.Appointments.AnyAsync(row => row.PetId == id))
+        {
+            TempData["PetError"] = "Randevuyla bağlantılı hayvan silinemez.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+
+        await pet.ExecuteDeleteAsync();
+        await transaction.CommitAsync();
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -124,6 +124,12 @@ public sealed class VeterinerlerController(ClinicDbContext db, UserManager<Ident
             return NotFound();
         }
 
+        if (await db.Appointments.AnyAsync(row => row.VeterinarianId == id))
+        {
+            TempData["ManagementError"] = "Randevuyla bağlantılı hekim silinemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
         db.Veterinarians.Remove(vet);
         await db.SaveChangesAsync();
         var deleted = await users.DeleteAsync(vet.User);

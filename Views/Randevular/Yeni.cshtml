@@ -1,0 +1,79 @@
+@using System.Globalization
+@using VeterinerKlinikYonetimi.Services
+@model AppointmentSearchPage
+@{
+    ViewData["Title"] = "Randevu al";
+    var date = Model.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var minimumDate = ClinicClock.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<a asp-action="Index">Randevularım</a>
+<h1 class="display-6 mt-3 mb-4">Randevu al</h1>
+
+@if (Model.Pets.Count() == 0)
+{
+    <p>Randevu alabilmek için önce <a asp-controller="Hayvanlar" asp-action="Duzenle">bir evcil hayvan ekleyin</a>.</p>
+}
+else
+{
+    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+    <form asp-action="Yeni" method="get" class="card clinic-service p-3 p-md-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm">
+                <label asp-for="PetId" class="form-label">Evcil hayvan</label>
+                <select asp-for="PetId" asp-items="Model.Pets" class="form-select" required>
+                    <option value="">Hayvan seçin</option>
+                </select>
+            </div>
+            <div class="col-sm">
+                <label asp-for="ServiceId" class="form-label">Hizmet</label>
+                <select asp-for="ServiceId" asp-items="Model.Services" class="form-select" required>
+                    <option value="">Hizmet seçin</option>
+                </select>
+            </div>
+            <div class="col-sm">
+                <label asp-for="Date" class="form-label">Tarih</label>
+                <input asp-for="Date" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" min="@minimumDate" required />
+            </div>
+            <div class="col-md-auto">
+                <button class="btn btn-primary clinic-action w-100">Uygun saatleri göster</button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Searched)
+    {
+        <section aria-labelledby="slots-title">
+            <h2 id="slots-title" class="h4">Uygun saatler</h2>
+            @if (Model.SelectedService is { } service)
+            {
+                <p class="text-body-secondary">@service.Name · @service.DurationMinutes dakika · @((service.PriceKurus / 100m).ToString("C", culture))</p>
+            }
+            @if (Model.Slots.Count == 0)
+            {
+                <p>Uygun saat bulunamadı. Başka bir tarih seçin.</p>
+            }
+            @foreach (var group in Model.Slots.GroupBy(slot => new { slot.VeterinarianId, slot.VeterinarianName }))
+            {
+                <form asp-action="Olustur" method="post" class="card clinic-service p-3 mb-3" aria-label="@group.Key.VeterinarianName">
+                    <h3 class="h5 mb-3">@group.Key.VeterinarianName</h3>
+                    <input type="hidden" name="PetId" value="@Model.PetId" />
+                    <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
+                    <input type="hidden" name="Date" value="@date" />
+                    <input type="hidden" name="VeterinarianId" value="@group.Key.VeterinarianId" />
+                    <input type="hidden" name="QuotedDurationMinutes" value="@Model.SelectedService?.DurationMinutes" />
+                    <input type="hidden" name="QuotedPriceKurus" value="@Model.SelectedService?.PriceKurus" />
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var slot in group)
+                        {
+                            var time = slot.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+                            <button name="StartTime" value="@time" class="btn btn-outline-secondary"
+                                    aria-label="@(group.Key.VeterinarianName + " ile " + time + " randevusu al")">@time</button>
+                        }
+                    </div>
+                </form>
+            }
+        </section>
+    }
+}

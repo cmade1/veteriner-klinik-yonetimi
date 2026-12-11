@@ -1,0 +1,24 @@
+@using System.Globalization
+@using VeterinerKlinikYonetimi.Services
+@model AppointmentDetails
+@{
+    ViewData["Title"] = "Randevu ayrıntısı";
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+    var starts = ClinicClock.ToLocal(Model.StartsAtUtc);
+    var ends = ClinicClock.ToLocal(Model.EndsAtUtc);
+}
+
+<section class="account-panel" aria-labelledby="appointment-title">
+    <a asp-action="Index">Randevularım</a>
+    <h1 id="appointment-title" class="h2 my-3">Randevu ayrıntısı</h1>
+    <p><strong>Durum</strong> @Model.StatusLabel</p>
+    <dl class="row mb-0">
+        <dt class="col-5">Hayvan</dt><dd class="col-7 text-break">@Model.PetName</dd>
+        <dt class="col-5">Hizmet</dt><dd class="col-7 text-break">@Model.ServiceName</dd>
+        <dt class="col-5">Veteriner</dt><dd class="col-7 text-break">@Model.VeterinarianName</dd>
+        <dt class="col-5">Tarih</dt><dd class="col-7">@starts.ToString("dd.MM.yyyy", culture)</dd>
+        <dt class="col-5">Saat</dt><dd class="col-7">@starts.ToString("HH:mm", culture)–@ends.ToString("HH:mm", culture)</dd>
+        <dt class="col-5">Süre</dt><dd class="col-7">@Model.DurationMinutes dakika</dd>
+        <dt class="col-5">Ücret</dt><dd class="col-7 mb-0">@((Model.PriceKurus / 100m).ToString("C", culture))</dd>
+    </dl>
+</section>

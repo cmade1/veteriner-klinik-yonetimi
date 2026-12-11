@@ -13,6 +13,7 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
     public DbSet<WorkHour> WorkHours => Set<WorkHour>();
     public DbSet<Pet> Pets => Set<Pet>();
     public DbSet<Vaccination> Vaccinations => Set<Vaccination>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +60,19 @@ public sealed class ClinicDbContext(DbContextOptions<ClinicDbContext> options) :
             .HasForeignKey(vaccine => vaccine.PetId).OnDelete(DeleteBehavior.Cascade);
         vaccinations.ToTable(table => table.HasCheckConstraint("CK_Vaccinations_NextDoseAfterApplication",
             "NextDoseOn > AppliedOn"));
+
+        var appointments = modelBuilder.Entity<Appointment>();
+        appointments.HasOne(row => row.Pet).WithMany().OnDelete(DeleteBehavior.Restrict);
+        appointments.HasOne(row => row.Service).WithMany().OnDelete(DeleteBehavior.Restrict);
+        appointments.HasOne(row => row.Veterinarian).WithMany().OnDelete(DeleteBehavior.Restrict);
+        appointments.HasIndex(row => new { row.VeterinarianId, row.StartsAtUtc });
+        appointments.HasIndex(row => new { row.PetId, row.StartsAtUtc });
+        appointments.ToTable(table =>
+        {
+            table.HasCheckConstraint("CK_Appointments_EndAfterStart", "EndsAtUtc > StartsAtUtc");
+            table.HasCheckConstraint("CK_Appointments_Duration", "DurationMinutes > 0");
+            table.HasCheckConstraint("CK_Appointments_Price", "PriceKurus >= 0");
+        });
 
         services.HasData(
             new Service { Id = 1, ClinicId = 1, Name = "Genel muayene", DurationMinutes = 30, PriceKurus = 60000 },
