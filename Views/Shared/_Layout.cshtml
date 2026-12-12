@@ -24,7 +24,7 @@
                     {
                         <a class="clinic-nav-link" asp-controller="Hayvanlar" asp-action="Index">Evcil hayvanlar</a>
                     }
-                    @if (User.IsInRole(ClinicRoles.Member))
+                    @if (User.IsInRole(ClinicRoles.Member) || User.IsInRole(ClinicRoles.Veterinarian) || User.IsInRole(ClinicRoles.Admin))
                     {
                         <a class="clinic-nav-link" asp-controller="Randevular" asp-action="Index">Randevular</a>
                     }

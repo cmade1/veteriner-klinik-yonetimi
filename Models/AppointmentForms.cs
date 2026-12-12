@@ -31,11 +31,13 @@ public sealed record AppointmentSlot(int VeterinarianId, string VeterinarianName
 
 public sealed record AppointmentSearchPage(
     int? PetId, int? ServiceId, DateOnly Date, SelectList Pets, SelectList Services,
-    bool Searched, Service? SelectedService, IReadOnlyList<AppointmentSlot> Slots);
+    bool Searched, Service? SelectedService, IReadOnlyList<AppointmentSlot> Slots,
+    AppointmentDetails? Editing);
 
 public sealed record AppointmentDetails(
     int Id, string PetName, string ServiceName, string VeterinarianName, DateTime StartsAtUtc,
-    DateTime EndsAtUtc, int DurationMinutes, int PriceKurus, AppointmentStatus Status)
+    DateTime EndsAtUtc, int DurationMinutes, int PriceKurus, AppointmentStatus Status,
+    int PetId, int ServiceId, int Revision, string? ExaminationNote)
 {
     public string StatusLabel => Status switch
     {

@@ -2,14 +2,22 @@
 @using VeterinerKlinikYonetimi.Services
 @model AppointmentSearchPage
 @{
-    ViewData["Title"] = "Randevu al";
+    var editing = Model.Editing;
+    ViewData["Title"] = editing is null ? "Randevu al" : "Randevuyu düzenle";
     var date = Model.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     var minimumDate = ClinicClock.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     var culture = CultureInfo.GetCultureInfo("tr-TR");
 }
 
 <a asp-action="Index">Randevularım</a>
-<h1 class="display-6 mt-3 mb-4">Randevu al</h1>
+<h1 class="display-6 mt-3 mb-4">@ViewData["Title"]</h1>
+@if (editing is not null)
+{
+    <p><strong>Mevcut randevu</strong> · @editing.PetName · @editing.ServiceName · @editing.VeterinarianName ·
+        @ClinicClock.ToLocal(editing.StartsAtUtc).ToString("dd.MM.yyyy HH:mm", culture) · @editing.DurationMinutes dakika · @((editing.PriceKurus / 100m).ToString("C", culture))</p>
+    <p>Bir saate tıklayınca randevu, listede gösterilen süre ve ücretle güncellenir.
+        <a asp-action="Detay" asp-route-id="@editing.Id">Değişiklikten vazgeç</a></p>
+}
 
 @if (Model.Pets.Count() == 0)
 {
@@ -18,7 +26,7 @@
 else
 {
     <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
-    <form asp-action="Yeni" method="get" class="card clinic-service p-3 p-md-4 mb-4">
+    <form asp-action="@(editing is null ? "Yeni" : "Duzenle")" asp-route-id="@editing?.Id" method="get" class="card clinic-service p-3 p-md-4 mb-4">
         <div class="row g-3 align-items-end">
             <div class="col-sm">
                 <label asp-for="PetId" class="form-label">Evcil hayvan</label>
@@ -56,8 +64,12 @@ else
             }
             @foreach (var group in Model.Slots.GroupBy(slot => new { slot.VeterinarianId, slot.VeterinarianName }))
             {
-                <form asp-action="Olustur" method="post" class="card clinic-service p-3 mb-3" aria-label="@group.Key.VeterinarianName">
+                <form asp-action="@(editing is null ? "Olustur" : "Duzenle")" asp-route-id="@editing?.Id" method="post" class="card clinic-service p-3 mb-3" aria-label="@group.Key.VeterinarianName">
                     <h3 class="h5 mb-3">@group.Key.VeterinarianName</h3>
+                    @if (editing is not null)
+                    {
+                        <input type="hidden" name="Revision" value="@editing.Revision" />
+                    }
                     <input type="hidden" name="PetId" value="@Model.PetId" />
                     <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
                     <input type="hidden" name="Date" value="@date" />
@@ -69,7 +81,7 @@ else
                         {
                             var time = slot.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture);
                             <button name="StartTime" value="@time" class="btn btn-outline-secondary"
-                                    aria-label="@(group.Key.VeterinarianName + " ile " + time + " randevusu al")">@time</button>
+                                    aria-label="@(group.Key.VeterinarianName + " ile " + time + (editing is null ? " randevusu al" : " saatine güncelle"))">@time</button>
                         }
                     </div>
                 </form>

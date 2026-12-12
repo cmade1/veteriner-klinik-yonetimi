@@ -14,6 +14,8 @@ public sealed class Appointment
     public int DurationMinutes { get; set; }
     public int PriceKurus { get; set; }
     public AppointmentStatus Status { get; set; }
+    public int Revision { get; set; }
+    public string? ExaminationNote { get; set; }
 }
 
 public enum AppointmentStatus

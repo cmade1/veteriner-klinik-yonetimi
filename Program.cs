@@ -63,6 +63,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddScoped<PetRecords>();
 builder.Services.AddScoped<AppointmentBooking>();
+builder.Services.AddScoped<AppointmentRecords>();
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
