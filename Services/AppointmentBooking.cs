@@ -5,12 +5,19 @@ using VeterinerKlinikYonetimi.Models;
 
 namespace VeterinerKlinikYonetimi.Services;
 
-public sealed class AppointmentBooking(ClinicDbContext db, PetRecords pets)
+public sealed class AppointmentBooking(ClinicDbContext db, PetRecords pets, AppointmentRecords records)
 {
     private const int SlotStepMinutes = 15;
 
-    public async Task<AppointmentAvailability> SearchAsync(ClaimsPrincipal user, int petId, int serviceId, DateOnly date)
+    public async Task<AppointmentAvailability> SearchAsync(ClaimsPrincipal user, int petId, int serviceId, DateOnly date,
+        int? editingId = null)
     {
+        if (editingId.HasValue && !await records.OwnedBy(user)
+            .AnyAsync(row => row.Id == editingId && row.Status == AppointmentStatus.Pending))
+        {
+            return new AppointmentAvailability(null, [], BookingFailure.Missing);
+        }
+
         if (!user.IsInRole(ClinicRoles.Member) || !await pets.OwnedBy(user).AnyAsync(pet => pet.Id == petId))
         {
             return new AppointmentAvailability(null, [], BookingFailure.Missing);
@@ -44,7 +51,7 @@ public sealed class AppointmentBooking(ClinicDbContext db, PetRecords pets)
         var dayEnd = ClinicClock.ToUtc(date.AddDays(1), TimeOnly.MinValue);
         var vetIds = vets.Select(vet => vet.VeterinarianId!.Value).ToArray();
         var busy = await db.Appointments.AsNoTracking()
-            .Where(row => row.Status != AppointmentStatus.Rejected &&
+            .Where(row => row.Id != editingId && row.Status != AppointmentStatus.Rejected &&
                 (row.PetId == petId || vetIds.Contains(row.VeterinarianId)) &&
                 row.StartsAtUtc < dayEnd && dayStart < row.EndsAtUtc)
             .Select(row => new BusyPeriod(row.PetId, row.VeterinarianId, row.StartsAtUtc, row.EndsAtUtc))
@@ -79,11 +86,33 @@ public sealed class AppointmentBooking(ClinicDbContext db, PetRecords pets)
     }
 
     public async Task<BookingResult> BookAsync(ClaimsPrincipal user, int petId, int serviceId, int veterinarianId,
-        DateOnly date, TimeOnly startTime, int quotedDurationMinutes, int quotedPriceKurus)
+        DateOnly date, TimeOnly startTime, int quotedDurationMinutes, int quotedPriceKurus,
+        int? editingId = null, int? revision = null)
     {
-        // SQLite serializes writes so the availability check and insert cannot be interleaved.
+        // SQLite serializes writes so the availability check and write cannot be interleaved.
         await using var transaction = await db.Database.BeginTransactionAsync();
-        var availability = await SearchAsync(user, petId, serviceId, date);
+        Appointment appointment;
+        if (editingId.HasValue)
+        {
+            var existing = await records.OwnedBy(user).SingleOrDefaultAsync(row => row.Id == editingId);
+            if (existing is null)
+            {
+                return new BookingResult(null, BookingFailure.Missing);
+            }
+
+            if (existing.Status != AppointmentStatus.Pending || existing.Revision != revision)
+            {
+                return new BookingResult(null, BookingFailure.Changed);
+            }
+
+            appointment = existing;
+        }
+        else
+        {
+            appointment = new Appointment { Status = AppointmentStatus.Pending };
+        }
+
+        var availability = await SearchAsync(user, petId, serviceId, date, editingId);
         if (availability.Failure is { } failure)
         {
             return new BookingResult(null, failure);
@@ -101,45 +130,32 @@ public sealed class AppointmentBooking(ClinicDbContext db, PetRecords pets)
         }
 
         var startsAtUtc = ClinicClock.ToUtc(date, startTime);
-        var appointment = new Appointment
+        appointment.PetId = petId;
+        appointment.ServiceId = serviceId;
+        appointment.VeterinarianId = veterinarianId;
+        appointment.StartsAtUtc = startsAtUtc;
+        appointment.EndsAtUtc = startsAtUtc.AddMinutes(service.DurationMinutes);
+        appointment.DurationMinutes = service.DurationMinutes;
+        appointment.PriceKurus = service.PriceKurus;
+        if (editingId.HasValue)
         {
-            PetId = petId,
-            ServiceId = serviceId,
-            VeterinarianId = veterinarianId,
-            StartsAtUtc = startsAtUtc,
-            EndsAtUtc = startsAtUtc.AddMinutes(service.DurationMinutes),
-            DurationMinutes = service.DurationMinutes,
-            PriceKurus = service.PriceKurus,
-            Status = AppointmentStatus.Pending
-        };
+            appointment.Revision++;
+        }
+        else
+        {
+            db.Appointments.Add(appointment);
+        }
 
-        db.Appointments.Add(appointment);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return new BookingResult(appointment.Id);
     }
 
-    public Task<List<AppointmentDetails>> MemberListAsync(ClaimsPrincipal user) =>
-        Project(MemberAppointments(user).OrderByDescending(row => row.StartsAtUtc)).ToListAsync();
-
-    public Task<AppointmentDetails?> MemberDetailAsync(ClaimsPrincipal user, int id) =>
-        Project(MemberAppointments(user).Where(row => row.Id == id)).SingleOrDefaultAsync();
-
-    private IQueryable<Appointment> MemberAppointments(ClaimsPrincipal user)
-    {
-        var ownedPets = pets.OwnedBy(user);
-        return db.Appointments.AsNoTracking().Where(row => ownedPets.Any(pet => pet.Id == row.PetId));
-    }
-
-    private static IQueryable<AppointmentDetails> Project(IQueryable<Appointment> appointments) =>
-        appointments.Select(row => new AppointmentDetails(row.Id, row.Pet.Name, row.Service.Name, row.Veterinarian.Name,
-            row.StartsAtUtc, row.EndsAtUtc, row.DurationMinutes, row.PriceKurus, row.Status));
-
     private sealed record WorkingWindow(int? VeterinarianId, string? VeterinarianName, TimeOnly OpensAt, TimeOnly ClosesAt);
     private sealed record BusyPeriod(int PetId, int VeterinarianId, DateTime StartsAt, DateTime EndsAt);
 }
 
-public enum BookingFailure { Missing, InvalidDate, Unavailable, TermsChanged }
+public enum BookingFailure { Missing, InvalidDate, Unavailable, TermsChanged, Changed, TooEarly, InvalidNote }
 
 public sealed record AppointmentAvailability(Service? Service, IReadOnlyList<AppointmentSlot> Slots, BookingFailure? Failure = null);
 

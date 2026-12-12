@@ -236,10 +236,16 @@ namespace VeterinerKlinikYonetimi.Data.Migrations
                     b.Property<DateTime>("EndsAtUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ExaminationNote")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("PetId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("PriceKurus")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Revision")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ServiceId")

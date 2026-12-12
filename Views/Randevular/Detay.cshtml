@@ -5,12 +5,15 @@
     ViewData["Title"] = "Randevu ayrıntısı";
     var culture = CultureInfo.GetCultureInfo("tr-TR");
     var starts = ClinicClock.ToLocal(Model.StartsAtUtc);
+    var member = User.IsInRole(ClinicRoles.Member);
+    var vet = User.IsInRole(ClinicRoles.Veterinarian);
     var ends = ClinicClock.ToLocal(Model.EndsAtUtc);
 }
 
 <section class="account-panel" aria-labelledby="appointment-title">
-    <a asp-action="Index">Randevularım</a>
+    <a asp-action="Index">@(member ? "Randevularım" : "Randevular")</a>
     <h1 id="appointment-title" class="h2 my-3">Randevu ayrıntısı</h1>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <p><strong>Durum</strong> @Model.StatusLabel</p>
     <dl class="row mb-0">
         <dt class="col-5">Hayvan</dt><dd class="col-7 text-break">@Model.PetName</dd>
@@ -21,4 +24,50 @@
         <dt class="col-5">Süre</dt><dd class="col-7">@Model.DurationMinutes dakika</dd>
         <dt class="col-5">Ücret</dt><dd class="col-7 mb-0">@((Model.PriceKurus / 100m).ToString("C", culture))</dd>
     </dl>
+
+    @if (Model.Status == AppointmentStatus.Pending && member)
+    {
+        <div class="mt-4 border-top pt-3">
+            <a class="btn btn-primary clinic-action d-inline-flex align-items-center" asp-action="Duzenle" asp-route-id="@Model.Id">Randevuyu düzenle</a>
+            <details class="mt-3">
+                <summary class="text-danger">Randevuyu sil</summary>
+                <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="mt-2">
+                    <input type="hidden" name="Revision" value="@Model.Revision" />
+                    <p>Bu işlem geri alınamaz. Seçtiğiniz saat yeniden açılır.</p>
+                    <button class="btn btn-danger">Silmeyi onayla</button>
+                </form>
+            </details>
+        </div>
+    }
+    @if (Model.Status == AppointmentStatus.Pending && (vet || User.IsInRole(ClinicRoles.Admin)))
+    {
+        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 mt-4 border-top pt-3">
+            <input type="hidden" name="Revision" value="@Model.Revision" />
+            <button class="btn btn-primary clinic-action">Onayla</button>
+            <button asp-action="Reddet" asp-route-id="@Model.Id" class="btn btn-outline-danger">Reddet</button>
+        </form>
+    }
+    @if (Model.Status == AppointmentStatus.Approved && vet)
+    {
+        @if (Model.StartsAtUtc > DateTime.UtcNow)
+        {
+            <p class="mt-4 border-top pt-3 mb-0">Randevu saati geldiğinde bu sayfayı yenileyip muayene notunu girebilirsiniz.</p>
+        }
+        else
+        {
+            <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post" class="mt-4 border-top pt-3">
+                <input type="hidden" name="Revision" value="@Model.Revision" />
+                <label asp-for="ExaminationNote" class="form-label fw-bold">Muayene notu</label>
+                <textarea asp-for="ExaminationNote" class="form-control" rows="4" required
+                          maxlength="@AppointmentRecords.MaxNoteLength" aria-describedby="note-help"></textarea>
+                <p id="note-help" class="form-text">Hayvan sahibi bu notu görebilir. Tamamladıktan sonra notu değiştiremezsiniz.</p>
+                <button class="btn btn-primary clinic-action">Muayeneyi tamamla</button>
+            </form>
+        }
+    }
+    @if (Model.Status == AppointmentStatus.Completed)
+    {
+        <h2 class="h5 mt-4 pt-3 border-top">Muayene notu</h2>
+        <p class="text-break mb-0" style="white-space: pre-wrap">@Model.ExaminationNote</p>
+    }
 </section>
