@@ -1,3 +1,8 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.Extensions.Options;
+using VeterinerKlinikYonetimi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -80,6 +85,21 @@ public sealed class HesapController(
         return Url.IsLocalUrl(input.ReturnUrl)
             ? LocalRedirect(input.ReturnUrl!)
             : RedirectToAction("Index", "Home");
+    }
+
+    [Authorize(Roles = ClinicRoles.Member)]
+    [HttpPost]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult McpAnahtari([FromServices] IOptionsMonitor<BearerTokenOptions> options)
+    {
+        var properties = new AuthenticationProperties { ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(15) };
+        // Never delegate additional roles (for example, an administrator's access to all pets).
+        var member = new ClaimsIdentity(ClinicTools.Scheme);
+        member.AddClaim(new Claim(ClaimTypes.NameIdentifier, users.GetUserId(User)!));
+        member.AddClaim(new Claim(ClaimTypes.Role, ClinicRoles.Member));
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(member), properties, ClinicTools.Scheme);
+        var accessToken = options.Get(ClinicTools.Scheme).BearerTokenProtector.Protect(ticket);
+        return Json(new { accessToken, properties.ExpiresUtc });
     }
 
     [Authorize]
