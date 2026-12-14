@@ -24,15 +24,18 @@ else
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
-                <tr><th scope="col">Hayvan</th><th scope="col">Hizmet</th><th scope="col">Veteriner</th><th scope="col">Tarih ve saat</th><th scope="col">Durum</th></tr>
+                <tr><th scope="col">Hayvan</th><th scope="col">Hizmet</th><th scope="col" class="d-none d-md-table-cell">Veteriner</th><th scope="col">Tarih ve saat</th><th scope="col">Durum</th></tr>
             </thead>
             <tbody>
                 @foreach (var appointment in Model)
                 {
                     <tr>
                         <th scope="row"><a asp-action="Detay" asp-route-id="@appointment.Id">@appointment.PetName</a></th>
-                        <td>@appointment.ServiceName</td>
-                        <td>@appointment.VeterinarianName</td>
+                        <td>
+                            @appointment.ServiceName
+                            <small class="d-block d-md-none text-body-secondary">@appointment.VeterinarianName</small>
+                        </td>
+                        <td class="d-none d-md-table-cell">@appointment.VeterinarianName</td>
                         <td>@ClinicClock.ToLocal(appointment.StartsAtUtc).ToString("dd.MM.yyyy HH:mm", culture)</td>
                         <td>@appointment.StatusLabel</td>
                     </tr>
@@ -40,4 +43,15 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@if (member)
+{
+    <details class="mt-4 border-top pt-3">
+        <summary>MCP bağlantısı</summary>
+        <p class="mt-2">Anahtar 15 dakika boyunca hayvanlarınızın aşı bilgilerini okumaya ve adınıza randevu almaya izin verir. Yalnızca güvendiğiniz istemcide kullanın.</p>
+        <form asp-controller="Hesap" asp-action="McpAnahtari" method="post" target="_blank" rel="noopener">
+            <button class="btn btn-outline-secondary">Yeni sekmede anahtar oluştur</button>
+        </form>
+    </details>
 }

@@ -61,6 +61,14 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.AddAuthentication().AddBearerToken(ClinicTools.Scheme);
+builder.Services.AddAuthorizationBuilder().AddPolicy(ClinicTools.Scheme, policy =>
+    policy.AddAuthenticationSchemes(ClinicTools.Scheme).RequireAuthenticatedUser().RequireRole(ClinicRoles.Member));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.SessionMode = ModelContextProtocol.AspNetCore.HttpServerSessionMode.Stateless)
+    .WithTools<ClinicTools>();
+
 builder.Services.AddScoped<PetRecords>();
 builder.Services.AddScoped<AppointmentBooking>();
 builder.Services.AddScoped<AppointmentRecords>();
@@ -88,6 +96,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
+app.MapMcp("/mcp").RequireAuthorization(ClinicTools.Scheme);
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
