@@ -29,3 +29,26 @@
         </a>
     </div>
 </div>
+
+<section class="mt-5" aria-labelledby="report-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 id="report-title" class="h4 mb-0">Hizmet raporu</h2>
+        <button type="button" id="load-report" class="btn btn-primary clinic-action"
+                data-url="@Url.Content("~/api/raporlar/hizmetler")" aria-controls="service-report">Raporu getir</button>
+    </div>
+    <p class="text-body-secondary">Tüm tarihlerdeki randevular sayılır. Ciroya yalnızca tamamlanan hizmetlerin kayıtlı ücretleri eklenir.</p>
+    <p role="status" id="report-status"></p>
+    <div id="service-report" class="table-responsive" hidden>
+        <table class="table align-middle" aria-labelledby="report-title">
+            <thead>
+                <tr>
+                    <th scope="col">Hizmet</th>
+                    <th scope="col" class="text-end">Toplam</th>
+                    <th scope="col" class="text-end">Tamamlanan</th>
+                    <th scope="col" class="text-end">Ciro</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
